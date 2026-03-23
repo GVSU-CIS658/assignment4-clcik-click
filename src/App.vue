@@ -10,7 +10,7 @@
             <input
               type="radio"
               name="temperature"
-              :id="`t${temp}`"
+              :id="`${temp}`"
               :value="temp"
               v-model="currentTemp"
             />
@@ -26,7 +26,7 @@
             <input
               type="radio"
               name="base"
-              :id="`b${base.id}`"
+              :id="`${base.id}`"
               :value="base"
               v-model="currentBase"
             />
@@ -42,7 +42,7 @@
             <input
               type="radio"
               name="syrup"
-              :id="`s${syrup.id}`"
+              :id="`${syrup.id}`"
               :value="syrup"
               v-model="currentSyrup"
             />
@@ -58,7 +58,7 @@
             <input
               type="radio"
               name="creamer"
-              :id="`c${creamer.id}`"
+              :id="`${creamer.id}`"
               :value="creamer"
               v-model="currentCreamer"
             />
@@ -68,8 +68,28 @@
       </li>
 
     </ul>
-    <input type="text" placeholder="Beverage Name" />
-    <button>🍺 Make Beverage</button>
+
+    <input v-model="name" type="text" placeholder="Beverage Name" />
+    <button @click="handleMakeBeberage">🍺 Make Beverage</button>
+
+    <ul>
+      <!-- Custom Beverages  -->
+      <li>
+        <template v-for="cb in customBeverages" :key="cb.id">
+          <label>
+            <input
+              type="radio"
+              name="customBeverage"
+              :id="`${cb.id}`"
+              :checked="currentBeverage?.id === cb.id"
+              @change="beverageStore.showBeverage(cb.id)"
+            />
+            {{ cb.name }}
+          </label>
+        </template>
+      </li>
+    </ul>
+
   </div>
   <div id="beverage-container" style="margin-top: 20px"></div>
 </template>
@@ -79,11 +99,13 @@
 import Beverage from "./components/Beverage.vue";
 import { storeToRefs } from "pinia";
 import { useBeverageStore } from "./stores/beverageStore";
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 
 const beverageStore = useBeverageStore();
-const { temps, bases, syrups, creamers, currentTemp, currentBase, currentSyrup, currentCreamer } =
+const { temps, bases, syrups, creamers, currentTemp, currentBase, currentSyrup, currentCreamer, customBeverages, currentBeverage } =
   storeToRefs(beverageStore);
+
+const name = ref("");
 
 onMounted(() => {
   beverageStore.$subscribe((mutation, state) => {
@@ -91,6 +113,12 @@ onMounted(() => {
     console.log("State:", state);
   });
 })
+
+function handleMakeBeberage() {
+  beverageStore.makeBeverage(name.value);
+  name.value = ""
+}
+
 </script>
 
 <style lang="scss">
