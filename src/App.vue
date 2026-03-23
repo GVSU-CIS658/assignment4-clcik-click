@@ -1,21 +1,72 @@
 <template>
   <div>
-    <Beverage :isIced="beverageStore.currentTemp === 'Cold'" />
+    <Beverage :isIced="currentTemp === 'Cold'" />
     <ul>
+
+    <!-- Temperature  -->
       <li>
-        <template v-for="temp in beverageStore.temps" :key="temp">
+        <template v-for="temp in temps" :key="temp">
           <label>
             <input
               type="radio"
               name="temperature"
-              :id="`r${temp}`"
+              :id="`t${temp}`"
               :value="temp"
-              v-model="beverageStore.currentTemp"
+              v-model="currentTemp"
             />
             {{ temp }}
           </label>
         </template>
       </li>
+
+      <!-- Base  -->
+      <li>
+        <template v-for="base in bases" :key="base.id">
+          <label>
+            <input
+              type="radio"
+              name="base"
+              :id="`b${base.id}`"
+              :value="base"
+              v-model="currentBase"
+            />
+            {{ base.name }}
+          </label>
+        </template>
+      </li>
+
+      <!-- Syrup  -->
+      <li>
+        <template v-for="syrup in syrups" :key="syrup.id">
+          <label>
+            <input
+              type="radio"
+              name="syrup"
+              :id="`s${syrup.id}`"
+              :value="syrup"
+              v-model="currentSyrup"
+            />
+            {{ syrup.name }}
+          </label>
+        </template>
+      </li>
+
+      <!-- Creamer  -->
+      <li>
+        <template v-for="creamer in creamers" :key="creamer.id">
+          <label>
+            <input
+              type="radio"
+              name="creamer"
+              :id="`c${creamer.id}`"
+              :value="creamer"
+              v-model="currentCreamer"
+            />
+            {{ creamer.name }}
+          </label>
+        </template>
+      </li>
+
     </ul>
     <input type="text" placeholder="Beverage Name" />
     <button>🍺 Make Beverage</button>
@@ -24,9 +75,22 @@
 </template>
 
 <script setup lang="ts">
+
 import Beverage from "./components/Beverage.vue";
+import { storeToRefs } from "pinia";
 import { useBeverageStore } from "./stores/beverageStore";
+import { onMounted } from "vue";
+
 const beverageStore = useBeverageStore();
+const { temps, bases, syrups, creamers, currentTemp, currentBase, currentSyrup, currentCreamer } =
+  storeToRefs(beverageStore);
+
+onMounted(() => {
+  beverageStore.$subscribe((mutation, state) => {
+    console.log("Mutation:", mutation);
+    console.log("State:", state);
+  });
+})
 </script>
 
 <style lang="scss">

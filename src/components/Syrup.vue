@@ -1,8 +1,23 @@
 <template>
-  <div class="syrup"></div>
+  <div
+    class="syrup"
+    :style="{
+      '--syrup-color': syrupColor
+    }"
+  ></div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { useBeverageStore } from "../stores/beverageStore";
+import { storeToRefs } from "pinia";
+import { computed } from "vue";
+
+const beverageStore = useBeverageStore();
+const { currentSyrup } = storeToRefs(beverageStore);
+
+const syrupColor = computed(() => currentSyrup.value.color);
+</script>
+
 <style lang="scss" scoped>
 .syrup {
   transform: translateY(400%);
@@ -11,12 +26,13 @@
   height: 20%;
   animation: pour-tea 2s 1s forwards;
   z-index: 2;
+
   background: repeating-linear-gradient(
     45deg,
-    var(--texture-color),
-    var(--texture-color) 10px,
-    rgba(225, 207, 149, 1) 10px,
-    rgba(225, 207, 149, 1) 20px
+    var(--syrup-color),
+    var(--syrup-color) 10px,
+    rgb(225, 207, 149) 10px,
+    rgb(225, 207, 149) 20px
   );
 }
 </style>

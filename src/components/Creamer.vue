@@ -1,10 +1,33 @@
 <template>
-  <div class="froth">
-    <div v-for=" in 5" class="foam"></div>
+  <div
+    class="froth"
+    :style="{
+      '--bg-color': bgColor
+    }"
+  >
+    <div
+      v-for="n in 5"
+      :key="n"
+      class="foam"
+      :style="{ '--creamer-color': creamerColor }"
+    ></div>
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { useBeverageStore } from "../stores/beverageStore";
+import { storeToRefs } from "pinia";
+import { computed } from "vue";
+
+const beverageStore = useBeverageStore();
+const { currentCreamer } = storeToRefs(beverageStore);
+
+const creamerColor = computed(() => currentCreamer.value.color);
+
+// background behind foam (cup surface)
+const bgColor = "#c6c6c6";
+</script>
+
 <style lang="scss" scoped>
 .froth {
   overflow: visible;
@@ -12,12 +35,13 @@
   position: relative;
   height: 20%;
   width: 100%;
-  background-color: #c6c6c6;
+  background-color: var(--bg-color);
   animation: pour-tea 2s 2s forwards;
 }
+
 .foam {
   display: block;
-  background: #e4e0d2;
+  background: var(--creamer-color);
   border-radius: 30px;
   height: 40px;
   width: 40px;
